@@ -1,0 +1,17 @@
+{
+  "name": "BetAnalytix Daily",
+  "short_name": "BetAnalytix",
+  "description": "Analyse quotidienne de 20 événements sportifs et sélection de 2 paris à cote 1.50",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#10b981",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1165/1165187.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
