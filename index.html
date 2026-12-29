@@ -1,1 +1,1217 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetAnalytix Daily — Analyse Sportive & Value Bets</title>
+    <!-- Balises Meta PWA -->
+    <meta name="theme-color" content="#10b981">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BetAnalytix">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js pour le simulateur de bankroll -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 900: '#0f172a', 800: '#1e293b', 700: '#334155' },
+                        emerald: { 500: '#10b981', 400: '#34d399' },
+                        electric: { 500: '#3b82f6', 400: '#60a5fa' },
+                        gold: { 500: '#f59e0b', 400: '#fbbf24' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(16, 185, 129, 0.5); box-shadow: 0 0 15px rgba(16, 185, 129, 0.15); }
+            50% { border-color: rgba(16, 185, 129, 1); box-shadow: 0 0 25px rgba(16, 185, 129, 0.3); }
+        }
+        .selected-card { animation: pulse-border 3s infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
+    <!-- EN-TÊTE PRINCIPAL -->
+    <header class="bg-navy-800/90 backdrop-blur-md border-b border-slate-700/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-4">
+                <!-- Logo & Titre -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-electric-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-extrabold tracking-tight text-white">BetAnalytix <span class="text-emerald-400">Daily</span></h1>
+                            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                <p id="current-date" class="text-xs text-slate-400 font-medium capitalize"></p>
+                                <span id="data-source-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                                    Mode Démo
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation par onglets -->
+                <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        Tableau de bord
+                    </button>
+                    <button onclick="switchTab('events')" id="tab-events" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-300 hover:bg-slate-700/60 hover:text-white border border-transparent">
+                        Les 20 Analyses
+                    </button>
+                    <button onclick="switchTab('history')" id="tab-history" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-300 hover:bg-slate-700/60 hover:text-white border border-transparent">
+                        Historique / Suivi
+                    </button>
+                    <button onclick="switchTab('bankroll')" id="tab-bankroll" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-300 hover:bg-slate-700/60 hover:text-white border border-transparent">
+                        Simulateur Bankroll
+                    </button>
+                </nav>
+
+                <!-- Bouton d'action -->
+                <div class="flex items-center gap-2">
+                    <button onclick="openDataModal()" class="w-full md:w-auto flex items-center justify-center gap-2 bg-navy-900 hover:bg-slate-700 text-slate-200 font-semibold text-sm px-4 py-2.5 rounded-xl border border-slate-600 transition-all active:scale-95">
+                        <svg class="w-4 h-4 text-electric-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                        Mettre à jour les données
+                    </button>
+                    <button onclick="runDailyAnalysis()" id="btn-analyze" class="w-full md:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Relancer l'analyse
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- OVERLAY DE PROGRESSION DU SCAN -->
+    <div id="scan-overlay" class="fixed inset-0 bg-navy-900/90 backdrop-blur-sm z-50 hidden flex-col items-center justify-center p-4">
+        <div class="bg-navy-800 border border-slate-700 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+                <svg class="w-8 h-8 text-emerald-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">Algorithme BetAnalytix en cours...</h3>
+            <p id="scan-status" class="text-sm text-slate-400 mb-5">Initialisation du scan des marchés (Football, Tennis, Basket)</p>
+            <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden border border-slate-700">
+                <div id="scan-progress" class="bg-gradient-to-r from-electric-500 to-emerald-500 h-full w-0 transition-all duration-150 rounded-full"></div>
+            </div>
+            <p id="scan-percent" class="text-xs font-mono text-emerald-400 mt-2">0%</p>
+        </div>
+    </div>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <!-- KPIs (Toujours visibles sur Tableau de bord et Les 20 Analyses) -->
+        <section id="kpi-section" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Analysés</p>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span class="text-2xl font-extrabold text-white" id="kpi-total">20</span>
+                    <span class="text-xs text-slate-400">matchs</span>
+                </div>
+            </div>
+            <div class="bg-navy-800 border border-emerald-500/40 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-medium text-emerald-400 uppercase tracking-wider">Retenus</p>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span class="text-2xl font-extrabold text-emerald-400" id="kpi-selected">2</span>
+                    <span class="text-xs text-emerald-500/80">Top picks</span>
+                </div>
+            </div>
+            <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Cote moyenne</p>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span class="text-2xl font-extrabold text-gold-400" id="kpi-avg-odds">1.50</span>
+                    <span class="text-xs text-slate-400">cible ~1.50</span>
+                </div>
+            </div>
+            <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Cote combinée</p>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span class="text-2xl font-extrabold text-gold-400" id="kpi-combo-odds">2.25</span>
+                    <span class="text-xs text-slate-400">Sélec 1 × 2</span>
+                </div>
+            </div>
+            <div class="col-span-2 lg:col-span-1 bg-navy-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Confiance moy.</p>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span class="text-2xl font-extrabold text-electric-400" id="kpi-avg-conf">78%</span>
+                    <span class="text-xs text-emerald-400 font-semibold">+Value</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- VUE 1 : TABLEAU DE BORD -->
+        <div id="view-dashboard" class="space-y-8">
+            <!-- Section Vedette : Top 2 Sélections -->
+            <section>
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-4 gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Top 2 Sélections du Jour (Cote ~1.50)
+                        </h2>
+                        <p class="text-sm text-slate-400">Sélectionnées automatiquement par l'algorithme parmi 20 événements (Cote entre 1.45 et 1.55, Value positive).</p>
+                    </div>
+                </div>
+
+                <!-- Les 2 cartes vedettes -->
+                <div id="top-picks-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Rempli par JS -->
+                </div>
+            </section>
+
+            <!-- Encart Combiné du Jour -->
+            <section class="bg-gradient-to-r from-navy-800 via-slate-800/90 to-navy-800 border border-gold-500/30 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                    <div class="space-y-2 flex-1">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-400 text-xs font-bold uppercase tracking-wider">
+                            ⭐ Combiné du Jour Recommandé
+                        </div>
+                        <h3 class="text-lg font-bold text-white" id="combo-title">Sélection N°1 × Sélection N°2</h3>
+                        <p class="text-sm text-slate-400" id="combo-desc">Combinaison des deux meilleures probabilités estimées autour de 1.50.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 w-full lg:w-auto bg-navy-900/70 p-4 rounded-xl border border-slate-700/80">
+                        <div>
+                            <label for="combo-stake" class="block text-xs text-slate-400 mb-1">Mise (€)</label>
+                            <input type="number" id="combo-stake" value="20" min="1" step="5" oninput="updateComboCalc()" class="w-24 bg-navy-800 border border-slate-600 rounded-lg px-3 py-2 text-white font-bold focus:outline-none focus:border-gold-400">
+                        </div>
+                        <div class="px-4 border-x border-slate-700">
+                            <p class="text-xs text-slate-400">Cote Totale</p>
+                            <p class="text-2xl font-extrabold text-gold-400" id="combo-total-odds">2.25</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Gain Potentiel</p>
+                            <p class="text-2xl font-extrabold text-emerald-400" id="combo-potential-win">45.00 €</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Aperçu rapide des autres matchs -->
+            <section class="bg-navy-800 border border-slate-700/80 rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-white">Aperçu de la répartition des 20 analyses</h3>
+                    <button onclick="switchTab('events')" class="text-sm text-electric-400 hover:text-electric-300 font-medium flex items-center gap-1">
+                        Voir les 20 matchs
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="dashboard-stats-breakdown">
+                    <!-- Rempli par JS -->
+                </div>
+            </section>
+        </div>
+
+        <!-- VUE 2 : LES 20 ÉVÉNEMENTS ANALYSÉS -->
+        <div id="view-events" class="hidden space-y-6">
+            <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <!-- Recherche -->
+                    <div class="relative flex-1 max-w-md">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input type="text" id="search-input" oninput="renderEventsTable()" placeholder="Rechercher une équipe, une ligue..." class="w-full bg-navy-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-electric-500">
+                    </div>
+
+                    <!-- Filtres -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filter-sport" onchange="renderEventsTable()" class="bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-electric-500">
+                            <option value="all">Tous les sports</option>
+                            <option value="Football">⚽ Football</option>
+                            <option value="Tennis">🎾 Tennis</option>
+                            <option value="Basketball">🏀 Basketball</option>
+                        </select>
+                        <select id="filter-status" onchange="renderEventsTable()" class="bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-electric-500">
+                            <option value="all">Tous les statuts</option>
+                            <option value="selected">✅ Retenus (Top 2)</option>
+                            <option value="rejected">❌ Rejetés (18)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tableau responsive -->
+                <div class="overflow-x-auto -mx-5 px-5">
+                    <table class="w-full text-left border-collapse min-w-[800px]">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-xs uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-3">Match & Ligue</th>
+                                <th class="py-3 px-3">Pronostic évalué</th>
+                                <th class="py-3 px-3 text-center">Cote</th>
+                                <th class="py-3 px-3 text-center">Prob. Est.</th>
+                                <th class="py-3 px-3 text-center">Value</th>
+                                <th class="py-3 px-3">Confiance</th>
+                                <th class="py-3 px-3 text-right">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-table-body" class="divide-y divide-slate-700/60 text-sm">
+                            <!-- Rempli par JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VUE 3 : HISTORIQUE / SUIVI -->
+        <div id="view-history" class="hidden space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-5">
+                    <p class="text-xs text-slate-400 uppercase font-semibold">Taux de réussite (7j)</p>
+                    <p class="text-3xl font-extrabold text-emerald-400 mt-1">78.6%</p>
+                    <p class="text-xs text-slate-400 mt-1">11 sélections validées sur 14</p>
+                </div>
+                <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-5">
+                    <p class="text-xs text-slate-400 uppercase font-semibold">ROI Simulé</p>
+                    <p class="text-3xl font-extrabold text-electric-400 mt-1">+17.9%</p>
+                    <p class="text-xs text-slate-400 mt-1">Sur mises plates (1 unité/pari)</p>
+                </div>
+                <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-5">
+                    <p class="text-xs text-slate-400 uppercase font-semibold">Cote moyenne historique</p>
+                    <p class="text-3xl font-extrabold text-gold-400 mt-1">1.50</p>
+                    <p class="text-xs text-slate-400 mt-1">Plage stricte : 1.45 - 1.55</p>
+                </div>
+            </div>
+
+            <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-6">
+                <h3 class="text-base font-bold text-white mb-4">Journal des dernières sélections (Données simulées)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[650px]">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-xs uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-3">Date</th>
+                                <th class="py-3 px-3">Match</th>
+                                <th class="py-3 px-3">Pronostic</th>
+                                <th class="py-3 px-3 text-center">Cote</th>
+                                <th class="py-3 px-3 text-right">Résultat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-700/60 text-sm">
+                            <!-- Rempli par JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VUE 4 : SIMULATEUR DE BANKROLL -->
+        <div id="view-bankroll" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Paramètres -->
+                <div class="bg-navy-800 border border-slate-700/80 rounded-2xl p-6 space-y-5">
+                    <h3 class="text-lg font-bold text-white">Paramètres de simulation</h3>
+                    
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Capital de départ (€)</label>
+                        <input type="number" id="sim-capital" value="500" min="50" step="50" oninput="updateBankrollChart()" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-bold focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Mode de mise</label>
+                        <select id="sim-mode" onchange="updateBankrollChart()" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-emerald-500">
+                            <option value="percent">Pourcentage de la bankroll (%)</option>
+                            <option value="fixed">Mise fixe (€)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5" id="sim-stake-label">Mise par pari (%)</label>
+                        <input type="number" id="sim-stake" value="5" min="1" step="0.5" oninput="updateBankrollChart()" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-bold focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Cote moyenne (Sélections simples)</label>
+                        <input type="number" id="sim-odds" value="1.50" min="1.10" max="3.00" step="0.01" oninput="updateBankrollChart()" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-4 py-2.5 text-gold-400 font-bold focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-700/80 space-y-2 text-xs text-slate-400">
+                        <p>• Base : <strong>2 paris simples par jour</strong> pendant 30 jours (60 paris).</p>
+                        <p>• Seuil de rentabilité à cote 1.50 : <strong>66.7%</strong> de réussite.</p>
+                    </div>
+                </div>
+
+                <!-- Graphique -->
+                <div class="lg:col-span-2 bg-navy-800 border border-slate-700/80 rounded-2xl p-6 flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h3 class="text-lg font-bold text-white">Projection sur 30 jours</h3>
+                        <div class="flex flex-wrap gap-3 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> 75% réussite</span>
+                            <span class="flex items-center gap-1.5 text-electric-400"><span class="w-2.5 h-2.5 rounded-full bg-electric-400"></span> 70% réussite</span>
+                            <span class="flex items-center gap-1.5 text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> 60% réussite</span>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 min-h-[280px] w-full">
+                        <canvas id="bankrollChart"></canvas>
+                    </div>
+                    <div id="sim-summary" class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-700/80 text-center">
+                        <!-- Rempli par JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODALE D'ANALYSE DÉTAILLÉE -->
+    <div id="detail-modal" class="fixed inset-0 bg-navy-900/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target === this) closeModal()">
+        <div class="bg-navy-800 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 bg-navy-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2">
+                    <span id="modal-sport-icon" class="text-xl">⚽</span>
+                    <div>
+                        <p id="modal-league" class="text-xs font-semibold text-electric-400 uppercase tracking-wider"></p>
+                        <h3 id="modal-match" class="text-lg font-bold text-white"></h3>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6" id="modal-body">
+                <!-- Rempli par JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE : IMPORTER / MODIFIER LES DONNÉES -->
+    <div id="data-modal" class="fixed inset-0 bg-navy-900/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target === this) closeDataModal()">
+        <div class="bg-navy-800 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 bg-navy-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between z-10">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Importer / Modifier les données</h3>
+                    <p class="text-xs text-slate-400">Sauvegarde persistante automatique dans votre navigateur (localStorage).</p>
+                </div>
+                <button onclick="closeDataModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <!-- Message de retour -->
+                <div id="data-feedback" class="hidden rounded-xl px-4 py-3 text-sm font-medium"></div>
+
+                <!-- Onglets internes de la modale -->
+                <div class="flex gap-2 border-b border-slate-700 pb-3">
+                    <button onclick="switchDataTab('json')" id="datatab-json" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        Coller du JSON
+                    </button>
+                    <button onclick="switchDataTab('manual')" id="datatab-manual" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-700/60 border border-transparent">
+                        Ajouter un match manuellement
+                    </button>
+                </div>
+
+                <!-- Section Import JSON -->
+                <div id="panel-json" class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Format attendu : <code class="text-emerald-400">{ "events": [ ... ] }</code></label>
+                        <button onclick="exportCurrentJson()" class="text-xs text-electric-400 hover:text-electric-300 font-semibold">Charger les données actuelles</button>
+                    </div>
+                    <textarea id="json-input" rows="8" placeholder='{ "events": [ { "sport": "Football", "league": "Ligue 1", "time": "20:45", "teamA": "PSG", "teamB": "Lyon", "market": "Plus de 1.5 buts", "odds": 1.49, "estProb": 74, "confidence": 82 } ] }' class="w-full bg-navy-900 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button onclick="resetToDemoData()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-sm font-semibold transition-all">
+                            Réinitialiser la démo
+                        </button>
+                        <button onclick="importJsonData()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all">
+                            Importer & Sauvegarder
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section Formulaire Manuel -->
+                <div id="panel-manual" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Sport</label>
+                            <select id="m-sport" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                <option value="Football">⚽ Football</option>
+                                <option value="Tennis">🎾 Tennis</option>
+                                <option value="Basketball">🏀 Basketball</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Compétition / Ligue</label>
+                            <input type="text" id="m-league" placeholder="ex: Ligue 1" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Équipe / Joueur A</label>
+                            <input type="text" id="m-teamA" placeholder="ex: Arsenal" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Équipe / Joueur B</label>
+                            <input type="text" id="m-teamB" placeholder="ex: Chelsea" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Pronostic évalué</label>
+                            <input type="text" id="m-market" placeholder="ex: Double chance 1X" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Heure</label>
+                            <input type="text" id="m-time" value="20:45" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Cote (ex: 1.50)</label>
+                            <input type="number" id="m-odds" step="0.01" min="1.01" value="1.50" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-gold-400 font-bold focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Confiance estimée (%)</label>
+                            <input type="number" id="m-conf" min="1" max="99" value="80" class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-electric-400 font-bold focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button onclick="addManualEvent()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all">
+                            Ajouter le match & Recalculer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIED DE PAGE & AVERTISSEMENT -->
+    <footer class="border-t border-slate-800 bg-navy-900/80 mt-12 py-6 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+            <div class="text-xs text-slate-400">
+                <span class="font-bold text-slate-300">BetAnalytix Daily</span> — Outil de simulation et d'analyse statistique.
+                <p class="mt-1">Toutes les données, cotes et probabilités affichées sont fictives et générées à des fins éducatives.</p>
+            </div>
+            <div class="text-xs text-amber-400/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-2.5 max-w-xl">
+                <strong>Avertissement :</strong> Les jeux d'argent comportent des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé). Jouez de manière responsable.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Base de données de simulation (Équipes et Ligues réalistes)
+        const MATCH_TEMPLATES = [
+            { sport: 'Football', icon: '⚽', league: 'Ligue 1', a: 'Paris SG', b: 'RC Lens', markets: ['Plus de 1.5 buts', 'Double chance 1X', 'PSG gagne'] },
+            { sport: 'Football', icon: '⚽', league: 'Ligue 1', a: 'Olympique de Marseille', b: 'Stade Rennais', markets: ['Plus de 1.5 buts', 'Double chance 1X', 'Les deux équipes marquent'] },
+            { sport: 'Football', icon: '⚽', league: 'Ligue 1', a: 'AS Monaco', b: 'LOSC Lille', markets: ['Plus de 1.5 buts', 'Double chance 1X', 'Moins de 3.5 buts'] },
+            { sport: 'Football', icon: '⚽', league: 'Premier League', a: 'Arsenal', b: 'Brighton', markets: ['Arsenal gagne', 'Plus de 1.5 buts', 'Double chance 1X'] },
+            { sport: 'Football', icon: '⚽', league: 'Premier League', a: 'Liverpool', b: 'Aston Villa', markets: ['Plus de 2.5 buts', 'Liverpool gagne', 'Double chance 1X'] },
+            { sport: 'Football', icon: '⚽', league: 'Premier League', a: 'Manchester City', b: 'Tottenham', markets: ['Plus de 2.5 buts', 'City ou Nul', 'Les deux équipes marquent'] },
+            { sport: 'Football', icon: '⚽', league: 'La Liga', a: 'Real Madrid', b: 'Real Sociedad', markets: ['Real Madrid gagne', 'Plus de 1.5 buts', 'Double chance 1X'] },
+            { sport: 'Football', icon: '⚽', league: 'La Liga', a: 'FC Barcelone', b: 'Betis Séville', markets: ['Barcelone gagne', 'Plus de 1.5 buts', 'Double chance 1X'] },
+            { sport: 'Football', icon: '⚽', league: 'Serie A', a: 'Inter Milan', b: 'AS Roma', markets: ['Double chance 1X', 'Plus de 1.5 buts', 'Inter gagne'] },
+            { sport: 'Football', icon: '⚽', league: 'Bundesliga', a: 'Bayern Munich', b: 'RB Leipzig', markets: ['Plus de 2.5 buts', 'Double chance 1X', 'Bayern gagne'] },
+            { sport: 'Tennis', icon: '🎾', league: 'ATP Masters 1000', a: 'J. Sinner', b: 'T. Fritz', markets: ['Victoire Sinner', 'Sinner gagne 1 set', '+21.5 jeux'] },
+            { sport: 'Tennis', icon: '🎾', league: 'ATP Masters 1000', a: 'C. Alcaraz', b: 'A. Zverev', markets: ['Victoire Alcaraz', 'Alcaraz gagne 1 set', '+21.5 jeux'] },
+            { sport: 'Tennis', icon: '🎾', league: 'ATP 500', a: 'D. Medvedev', b: 'A. de Minaur', markets: ['Victoire Medvedev', 'Medvedev gagne 1 set', '+20.5 jeux'] },
+            { sport: 'Tennis', icon: '🎾', league: 'WTA 1000', a: 'I. Swiatek', b: 'C. Gauff', markets: ['Victoire Swiatek', '+19.5 jeux', 'Swiatek +1.5 sets'] },
+            { sport: 'Tennis', icon: '🎾', league: 'WTA 500', a: 'A. Sabalenka', b: 'E. Rybakina', markets: ['Sabalenka gagne 1 set', '+20.5 jeux', 'Victoire Sabalenka'] },
+            { sport: 'Basketball', icon: '🏀', league: 'NBA', a: 'Boston Celtics', b: 'Miami Heat', markets: ['Victoire Celtics', 'Celtics +3.5', '+210.5 points'] },
+            { sport: 'Basketball', icon: '🏀', league: 'NBA', a: 'Denver Nuggets', b: 'Phoenix Suns', markets: ['Victoire Nuggets', 'Nuggets +2.5', '+215.5 points'] },
+            { sport: 'Basketball', icon: '🏀', league: 'NBA', a: 'LA Lakers', b: 'Golden State', markets: ['+220.5 points', 'Lakers +4.5', 'Victoire Lakers'] },
+            { sport: 'Basketball', icon: '🏀', league: 'EuroLeague', a: 'Real Madrid Basket', b: 'Panathinaikos', markets: ['Victoire Real', '+155.5 points', 'Real +2.5'] },
+            { sport: 'Basketball', icon: '🏀', league: 'EuroLeague', a: 'AS Monaco Basket', b: 'Fenerbahçe', markets: ['Monaco +3.5', '+152.5 points', 'Victoire Monaco'] }
+        ];
+
+        const HISTORY_DATA = [
+            { date: '28/12/2026', match: 'Arsenal vs Wolves', market: 'Plus de 1.5 buts', odds: 1.48, won: true },
+            { date: '28/12/2026', match: 'J. Sinner vs H. Hurkacz', market: 'Victoire Sinner', odds: 1.52, won: true },
+            { date: '27/12/2026', match: 'PSG vs Nantes', market: 'Double chance 1X & +1.5 buts', odds: 1.50, won: true },
+            { date: '27/12/2026', match: 'Boston Celtics vs Knicks', market: 'Victoire Celtics', odds: 1.49, won: false },
+            { date: '26/12/2026', match: 'Real Madrid vs Villarreal', market: 'Real Madrid gagne', odds: 1.53, won: true },
+            { date: '26/12/2026', match: 'C. Alcaraz vs G. Dimitrov', market: 'Alcaraz gagne 1 set', odds: 1.47, won: true },
+            { date: '25/12/2026', match: 'Denver Nuggets vs Lakers', market: 'Plus de 214.5 points', odds: 1.51, won: true },
+            { date: '25/12/2026', match: 'Inter Milan vs Genoa', market: 'Inter gagne', odds: 1.46, won: false },
+            { date: '24/12/2026', match: 'Bayern Munich vs Francfort', market: 'Plus de 2.5 buts', odds: 1.54, won: true },
+            { date: '24/12/2026', match: 'I. Swiatek vs J. Pegula', market: 'Victoire Swiatek', odds: 1.49, won: true }
+        ];
+
+        let dailyEvents = [];
+        let topPicks = [];
+        let bankrollChartInstance = null;
+        const STORAGE_KEY = 'betanalytix_custom_events_v1';
+
+        // Initialisation
+        window.onload = function() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('fr-FR', options);
+            
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        dailyEvents = parsed;
+                        setDataSourceBadge(true);
+                        recomputeSelection();
+                    } else {
+                        generateEvents();
+                    }
+                } catch {
+                    generateEvents();
+                }
+            } else {
+                generateEvents();
+            }
+
+            renderHistory();
+            updateBankrollChart();
+        };
+
+        // Met à jour le badge de source de données
+        function setDataSourceBadge(isCustom) {
+            const badge = document.getElementById('data-source-badge');
+            if (isCustom) {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                badge.textContent = 'Données personnalisées';
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                badge.textContent = 'Mode Démo';
+            }
+        }
+
+        // Recalcule la sélection des 2 meilleurs matchs à ~1.50 sans écraser les données
+        function recomputeSelection() {
+            const candidates = dailyEvents
+                .filter(e => e.odds >= 1.45 && e.odds <= 1.55)
+                .sort((a, b) => b.confidence - a.confidence);
+
+            topPicks = candidates.length >= 2 
+                ? candidates.slice(0, 2) 
+                : [...dailyEvents].sort((a, b) => Math.abs(a.odds - 1.50) - Math.abs(b.odds - 1.50)).slice(0, 2);
+
+            const topIds = topPicks.map(p => p.id);
+
+            dailyEvents.forEach(e => {
+                if (topIds.includes(e.id)) {
+                    e.status = 'selected';
+                    e.rank = topIds.indexOf(e.id) + 1;
+                    e.rejectReason = '';
+                } else if (e.odds < 1.45 || e.odds > 1.55) {
+                    e.status = 'rejected';
+                    e.rejectReason = 'Cote hors cible';
+                } else {
+                    e.status = 'rejected';
+                    e.rejectReason = 'Confiance inférieure';
+                }
+            });
+
+            updateKPIs();
+            renderTopPicks();
+            renderComboBox();
+            renderDashboardBreakdown();
+            renderEventsTable();
+        }
+
+        // Simulation visuelle du scan des 20 matchs
+        function runDailyAnalysis() {
+            const overlay = document.getElementById('scan-overlay');
+            const bar = document.getElementById('scan-progress');
+            const percent = document.getElementById('scan-percent');
+            const status = document.getElementById('scan-status');
+            
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            
+            const steps = [
+                { p: 15, text: 'Récupération des cotes du marché (20 événements)...' },
+                { p: 40, text: 'Calcul des probabilités implicites vs modèles xG...' },
+                { p: 68, text: 'Filtrage strict de la plage de cote [1.45 - 1.55]...' },
+                { p: 90, text: 'Extraction des 2 meilleures Value Bets du jour...' },
+                { p: 100, text: 'Analyse terminée !' }
+            ];
+
+            let i = 0;
+            bar.style.width = '0%';
+            percent.textContent = '0%';
+
+            const interval = setInterval(() => {
+                if (i >= steps.length) {
+                    clearInterval(interval);
+                    generateEvents();
+                    setTimeout(() => {
+                        overlay.classList.add('hidden');
+                        overlay.classList.remove('flex');
+                    }, 350);
+                    return;
+                }
+                bar.style.width = steps[i].p + '%';
+                percent.textContent = steps[i].p + '%';
+                status.textContent = steps[i].text;
+                i++;
+            }, 300);
+        }
+
+        // Mise à jour des KPIs
+        function updateKPIs() {
+            const avgOdds = ((topPicks[0].odds + topPicks[1].odds) / 2).toFixed(2);
+            const comboOdds = (topPicks[0].odds * topPicks[1].odds).toFixed(2);
+            const avgConf = Math.round((topPicks[0].confidence + topPicks[1].confidence) / 2);
+
+            document.getElementById('kpi-total').textContent = dailyEvents.length;
+            document.getElementById('kpi-selected').textContent = topPicks.length;
+            document.getElementById('kpi-avg-odds').textContent = avgOdds;
+            document.getElementById('kpi-combo-odds').textContent = comboOdds;
+            document.getElementById('kpi-avg-conf').textContent = avgConf + '%';
+        }
+
+        // Rendu des 2 cartes vedettes
+        function renderTopPicks() {
+            const container = document.getElementById('top-picks-container');
+            container.innerHTML = topPicks.map((pick, index) => `
+                <article class="selected-card bg-navy-800 border-2 border-emerald-500/60 rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-bl-full -mr-6 -mt-6 pointer-events-none"></div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-extrabold tracking-wide">
+                                ✅ SÉLECTION N°${index + 1}
+                            </span>
+                            <span class="text-xs font-medium text-slate-400 bg-navy-900 px-2.5 py-1 rounded-lg border border-slate-700">
+                                ${pick.icon} ${pick.league} • ${pick.time}
+                            </span>
+                        </div>
+
+                        <h3 class="text-xl font-extrabold text-white mb-1">${pick.teamA} <span class="text-slate-500 font-normal">vs</span> ${pick.teamB}</h3>
+                        
+                        <div class="mt-4 bg-navy-900/80 border border-slate-700/80 rounded-xl p-4 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400 uppercase font-semibold tracking-wider">Pronostic validé</p>
+                                <p class="text-base font-bold text-emerald-400 mt-0.5">${pick.market}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-slate-400 uppercase font-semibold">Cote</p>
+                                <p class="text-2xl font-extrabold text-gold-400">${pick.odds.toFixed(2)}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 mt-4 text-center">
+                            <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/60">
+                                <p class="text-[11px] text-slate-400">Confiance</p>
+                                <p class="text-base font-bold text-electric-400">${pick.confidence}%</p>
+                            </div>
+                            <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/60">
+                                <p class="text-[11px] text-slate-400">Prob. Estimée</p>
+                                <p class="text-base font-bold text-white">${pick.estProb}%</p>
+                            </div>
+                            <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/60">
+                                <p class="text-[11px] text-slate-400">Value / Edge</p>
+                                <p class="text-base font-bold text-emerald-400">+${pick.value}%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="openModal(${pick.id})" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-700/60 hover:bg-emerald-500 hover:text-slate-950 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-slate-600 hover:border-emerald-400">
+                        Voir l'analyse détaillée
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </button>
+                </article>
+            `).join('');
+        }
+
+        // Encart Combiné du jour
+        function renderComboBox() {
+            const totalOdds = (topPicks[0].odds * topPicks[1].odds).toFixed(2);
+            document.getElementById('combo-title').textContent = `${topPicks[0].teamA} (${topPicks[0].market})  ×  ${topPicks[1].teamA} (${topPicks[1].market})`;
+            document.getElementById('combo-total-odds').textContent = totalOdds;
+            updateComboCalc();
+        }
+
+        function updateComboCalc() {
+            const stake = parseFloat(document.getElementById('combo-stake').value) || 0;
+            const totalOdds = topPicks[0].odds * topPicks[1].odds;
+            document.getElementById('combo-potential-win').textContent = (stake * totalOdds).toFixed(2) + ' €';
+        }
+
+        // Répartition rapide par sport sur le tableau de bord
+        function renderDashboardBreakdown() {
+            const sports = ['Football', 'Tennis', 'Basketball'];
+            const icons = { Football: '⚽', Tennis: '🎾', Basketball: '🏀' };
+            document.getElementById('dashboard-stats-breakdown').innerHTML = sports.map(s => {
+                const count = dailyEvents.filter(e => e.sport === s).length;
+                const sel = dailyEvents.filter(e => e.sport === s && e.status === 'selected').length;
+                return `
+                    <div class="bg-navy-900/70 border border-slate-700/70 rounded-xl p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${icons[s]}</span>
+                            <div>
+                                <p class="font-bold text-white text-sm">${s}</p>
+                                <p class="text-xs text-slate-400">${count} matchs analysés</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${sel > 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400'}">
+                            ${sel} retenu${sel > 1 ? 's' : ''}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Rendu du tableau des 20 matchs
+        function renderEventsTable() {
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const sport = document.getElementById('filter-sport').value;
+            const status = document.getElementById('filter-status').value;
+
+            const filtered = dailyEvents.filter(e => {
+                const matchText = `${e.teamA} ${e.teamB} ${e.league} ${e.market}`.toLowerCase().includes(search);
+                const matchSport = sport === 'all' || e.sport === sport;
+                const matchStatus = status === 'all' || e.status === status;
+                return matchText && matchSport && matchStatus;
+            });
+
+            const tbody = document.getElementById('events-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">Aucun match ne correspond à vos filtres.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(e => {
+                const isSel = e.status === 'selected';
+                const valColor = e.value > 0 ? 'text-emerald-400' : 'text-rose-400';
+                const valSign = e.value > 0 ? '+' : '';
+                return `
+                    <tr onclick="openModal(${e.id})" class="cursor-pointer transition-colors hover:bg-slate-700/40 ${isSel ? 'bg-emerald-500/5' : ''}">
+                        <td class="py-3.5 px-3">
+                            <div class="font-bold text-white flex items-center gap-2">
+                                <span>${e.icon}</span> ${e.teamA} vs ${e.teamB}
+                            </div>
+                            <div class="text-xs text-slate-400 mt-0.5">${e.league} • ${e.time}</div>
+                        </td>
+                        <td class="py-3.5 px-3 text-slate-200 font-medium">${e.market}</td>
+                        <td class="py-3.5 px-3 text-center">
+                            <span class="font-bold ${e.odds >= 1.45 && e.odds <= 1.55 ? 'text-gold-400' : 'text-slate-300'}">${e.odds.toFixed(2)}</span>
+                        </td>
+                        <td class="py-3.5 px-3 text-center text-slate-300">${e.estProb}%</td>
+                        <td class="py-3.5 px-3 text-center font-bold ${valColor}">${valSign}${e.value}%</td>
+                        <td class="py-3.5 px-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-20 bg-navy-900 rounded-full h-2 overflow-hidden border border-slate-700">
+                                    <div class="h-full rounded-full ${e.confidence >= 70 ? 'bg-emerald-500' : e.confidence >= 60 ? 'bg-electric-500' : 'bg-slate-500'}" style="width: ${e.confidence}%"></div>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-300">${e.confidence}%</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-3 text-right">
+                            ${isSel 
+                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">Retenu #${e.rank}</span>`
+                                : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700">${e.rejectReason}</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Rendu de l'historique
+        function renderHistory() {
+            document.getElementById('history-table-body').innerHTML = HISTORY_DATA.map(h => `
+                <tr class="hover:bg-slate-700/30 transition-colors">
+                    <td class="py-3 px-3 text-slate-400 text-xs">${h.date}</td>
+                    <td class="py-3 px-3 font-semibold text-white">${h.match}</td>
+                    <td class="py-3 px-3 text-slate-300">${h.market}</td>
+                    <td class="py-3 px-3 text-center font-bold text-gold-400">${h.odds.toFixed(2)}</td>
+                    <td class="py-3 px-3 text-right">
+                        ${h.won 
+                            ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">✅ Gagné</span>`
+                            : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">❌ Perdu</span>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Modale d'analyse détaillée
+        function openModal(id) {
+            const e = dailyEvents.find(item => item.id === id);
+            if (!e) return;
+
+            document.getElementById('modal-sport-icon').textContent = e.icon;
+            document.getElementById('modal-league').textContent = `${e.league} • ${e.time}`;
+            document.getElementById('modal-match').textContent = `${e.teamA} vs ${e.teamB}`;
+
+            const badgeForm = (arr) => arr.map(r => {
+                const cls = r === 'V' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : r === 'N' ? 'bg-slate-700 text-slate-300 border-slate-600' : 'bg-rose-500/20 text-rose-400 border-rose-500/40';
+                return `<span class="w-6 h-6 rounded-md border text-xs font-bold flex items-center justify-center ${cls}">${r}</span>`;
+            }).join('');
+
+            document.getElementById('modal-body').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-navy-900 rounded-xl p-4 border border-slate-700">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase font-semibold">Pronostic analysé</p>
+                        <p class="text-lg font-bold text-white mt-0.5">${e.market}</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <p class="text-xs text-slate-400">Cote</p>
+                            <p class="text-2xl font-extrabold text-gold-400">${e.odds.toFixed(2)}</p>
+                        </div>
+                        ${e.status === 'selected' 
+                            ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-extrabold">✅ RETENU #${e.rank}</span>`
+                            : `<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 text-xs font-bold">${e.rejectReason}</span>`
+                        }
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700">
+                        <p class="text-xs text-slate-400">Prob. Implicite</p>
+                        <p class="text-lg font-bold text-slate-200">${e.impliedProb}%</p>
+                    </div>
+                    <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700">
+                        <p class="text-xs text-slate-400">Prob. Estimée</p>
+                        <p class="text-lg font-bold text-electric-400">${e.estProb}%</p>
+                    </div>
+                    <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700">
+                        <p class="text-xs text-slate-400">Value (Edge)</p>
+                        <p class="text-lg font-bold ${e.value > 0 ? 'text-emerald-400' : 'text-rose-400'}">${e.value > 0 ? '+' : ''}${e.value}%</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-700 pb-2">Arguments Statistiques</h4>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-navy-900/60 p-3.5 rounded-xl border border-slate-700/70">
+                            <p class="text-xs text-slate-400 mb-2">Forme des 5 derniers — <strong class="text-white">${e.teamA}</strong></p>
+                            <div class="flex gap-1.5">${badgeForm(e.formA)}</div>
+                        </div>
+                        <div class="bg-navy-900/60 p-3.5 rounded-xl border border-slate-700/70">
+                            <p class="text-xs text-slate-400 mb-2">Forme des 5 derniers — <strong class="text-white">${e.teamB}</strong></p>
+                            <div class="flex gap-1.5">${badgeForm(e.formB)}</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 text-sm text-slate-300 bg-navy-900/60 p-4 rounded-xl border border-slate-700/70">
+                        <p>📊 <strong>Confrontations directes (H2H) :</strong> ${e.h2h}.</p>
+                        <p>📈 <strong>Expected Goals / Performance moy. :</strong> ${e.teamA} (${e.xgA}) vs ${e.teamB} (${e.xgB}).</p>
+                        <p>🩺 <strong>Effectif & Absences :</strong> ${e.absences}</p>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Gestion des onglets
+        function switchTab(tab) {
+            ['dashboard', 'events', 'history', 'bankroll'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-300 hover:bg-slate-700/60 hover:text-white border border-transparent';
+            });
+
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tab}`);
+            activeBtn.className = 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+
+            document.getElementById('kpi-section').style.display = (tab === 'dashboard' || tab === 'events') ? 'grid' : 'none';
+            if (tab === 'bankroll') updateBankrollChart();
+        }
+
+        // Simulateur de Bankroll avec Chart.js
+        function updateBankrollChart() {
+            const capital = parseFloat(document.getElementById('sim-capital').value) || 500;
+            const mode = document.getElementById('sim-mode').value;
+            const stakeVal = parseFloat(document.getElementById('sim-stake').value) || 5;
+            const odds = parseFloat(document.getElementById('sim-odds').value) || 1.50;
+
+            document.getElementById('sim-stake-label').textContent = mode === 'percent' ? 'Mise par pari (% de la bankroll)' : 'Mise fixe par pari (€)';
+
+            const days = 30;
+            const labels = Array.from({ length: days + 1 }, (_, i) => `J${i}`);
+
+            const simulate = (winRate) => {
+                let bk = capital;
+                const data = [bk];
+                for (let d = 1; d <= days; d++) {
+                    // Espérance mathématique pour 2 paris par jour
+                    const stake = mode === 'percent' ? bk * (stakeVal / 100) : stakeVal;
+                    const expectedProfit = 2 * stake * (winRate * odds - 1);
+                    bk = Math.max(0, bk + expectedProfit);
+                    data.push(+bk.toFixed(2));
+                }
+                return data;
+            };
+
+            const s75 = simulate(0.75);
+            const s70 = simulate(0.70);
+            const s60 = simulate(0.60);
+
+            document.getElementById('sim-summary').innerHTML = `
+                <div class="bg-navy-900/70 rounded-xl p-2.5 border border-emerald-500/20">
+                    <p class="text-[11px] text-slate-400">75% réussite (J30)</p>
+                    <p class="text-base font-extrabold text-emerald-400">${s75[30].toFixed(0)} €</p>
+                </div>
+                <div class="bg-navy-900/70 rounded-xl p-2.5 border border-electric-500/20">
+                    <p class="text-[11px] text-slate-400">70% réussite (J30)</p>
+                    <p class="text-base font-extrabold text-electric-400">${s70[30].toFixed(0)} €</p>
+                </div>
+                <div class="bg-navy-900/70 rounded-xl p-2.5 border border-rose-500/20">
+                    <p class="text-[11px] text-slate-400">60% réussite (J30)</p>
+                    <p class="text-base font-extrabold text-rose-400">${s60[30].toFixed(0)} €</p>
+                </div>
+            `;
+
+            const ctx = document.getElementById('bankrollChart').getContext('2d');
+            if (bankrollChartInstance) bankrollChartInstance.destroy();
+
+            bankrollChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: '75% réussite', data: s75, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', borderWidth: 2.5, tension: 0.3, pointRadius: 0 },
+                        { label: '70% réussite', data: s70, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', borderWidth: 2.5, tension: 0.3, pointRadius: 0 },
+                        { label: '60% réussite', data: s60, borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.1)', borderWidth: 2.5, tension: 0.3, pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#1e293b', titleColor: '#fff', bodyColor: '#cbd5e1', borderColor: '#334155', borderWidth: 1 }
+                    },
+                    scales: {
+                        x: { grid: { color: 'rgba(51,65,85,0.3)' }, ticks: { color: '#94a3b8', maxTicksLimit: 8 } },
+                        y: { grid: { color: 'rgba(51,65,85,0.3)' }, ticks: { color: '#94a3b8', callback: v => v + ' €' } }
+                    }
+                }
+            });
+        }
+
+        // === GESTION DE LA MODALE DONNÉES (JSON / MANUEL / LOCALSTORAGE) ===
+        function openDataModal() {
+            hideDataFeedback();
+            document.getElementById('data-modal').classList.remove('hidden');
+            document.getElementById('data-modal').classList.add('flex');
+        }
+
+        function closeDataModal() {
+            document.getElementById('data-modal').classList.add('hidden');
+            document.getElementById('data-modal').classList.remove('flex');
+        }
+
+        function switchDataTab(tab) {
+            const isJson = tab === 'json';
+            document.getElementById('panel-json').classList.toggle('hidden', !isJson);
+            document.getElementById('panel-manual').classList.toggle('hidden', isJson);
+
+            document.getElementById('datatab-json').className = isJson
+                ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                : 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-700/60 border border-transparent';
+
+            document.getElementById('datatab-manual').className = !isJson
+                ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                : 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-700/60 border border-transparent';
+        }
+
+        function showDataFeedback(msg, isError = false) {
+            const el = document.getElementById('data-feedback');
+            el.textContent = msg;
+            el.className = isError
+                ? 'rounded-xl px-4 py-3 text-sm font-medium bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                : 'rounded-xl px-4 py-3 text-sm font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
+
+        function hideDataFeedback() {
+            document.getElementById('data-feedback').className = 'hidden';
+        }
+
+        function exportCurrentJson() {
+            document.getElementById('json-input').value = JSON.stringify({ events: dailyEvents }, null, 2);
+            showDataFeedback('Données actuelles chargées dans l\'éditeur JSON.');
+        }
+
+        function importJsonData() {
+            const raw = document.getElementById('json-input').value.trim();
+            if (!raw) {
+                showDataFeedback('Veuillez coller un JSON valide.', true);
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                const list = Array.isArray(parsed) ? parsed : parsed.events;
+                if (!Array.isArray(list) || list.length === 0) {
+                    showDataFeedback('Le JSON doit contenir un tableau "events" non vide.', true);
+                    return;
+                }
+
+                const icons = { Football: '⚽', Tennis: '🎾', Basketball: '🏀' };
+                dailyEvents = list.map((item, idx) => {
+                    const odds = Number(item.odds) || 1.50;
+                    const impliedProb = +(100 / odds).toFixed(1);
+                    const estProb = Number(item.estProb) || Math.min(92, +(impliedProb + 3).toFixed(1));
+                    const value = +(estProb - impliedProb).toFixed(1);
+                    return {
+                        id: item.id || idx + 1,
+                        sport: item.sport || 'Football',
+                        icon: item.icon || icons[item.sport] || '🏅',
+                        league: item.league || 'Compétition',
+                        time: item.time || '20:00',
+                        teamA: item.teamA || 'Équipe A',
+                        teamB: item.teamB || 'Équipe B',
+                        market: item.market || 'Résultat principal',
+                        odds: +odds.toFixed(2),
+                        impliedProb,
+                        estProb,
+                        value,
+                        confidence: Number(item.confidence) || Math.round(estProb),
+                        formA: Array.isArray(item.formA) ? item.formA : randomForm(),
+                        formB: Array.isArray(item.formB) ? item.formB : randomForm(),
+                        h2h: item.h2h || 'Données H2H importées',
+                        xgA: item.xgA || '1.40',
+                        xgB: item.xgB || '1.00',
+                        absences: item.absences || 'Non précisé',
+                        status: 'rejected',
+                        rejectReason: ''
+                    };
+                });
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dailyEvents));
+                setDataSourceBadge(true);
+                recomputeSelection();
+                showDataFeedback(`${dailyEvents.length} événements importés et sauvegardés avec succès !`);
+            } catch (err) {
+                showDataFeedback('Erreur de syntaxe JSON : vérifiez vos guillemets et virgules.', true);
+            }
+        }
+
+        function addManualEvent() {
+            const sport = document.getElementById('m-sport').value;
+            const icons = { Football: '⚽', Tennis: '🎾', Basketball: '🏀' };
+            const teamA = document.getElementById('m-teamA').value.trim();
+            const teamB = document.getElementById('m-teamB').value.trim();
+            const market = document.getElementById('m-market').value.trim();
+            const odds = parseFloat(document.getElementById('m-odds').value);
+            const confidence = parseInt(document.getElementById('m-conf').value, 10);
+
+            if (!teamA || !teamB || !market || isNaN(odds)) {
+                showDataFeedback('Veuillez remplir les équipes, le pronostic et la cote.', true);
+                return;
+            }
+
+            const impliedProb = +(100 / odds).toFixed(1);
+            const estProb = Math.min(95, Math.max(20, +(confidence + 2).toFixed(1)));
+            const newEvent = {
+                id: Date.now(),
+                sport,
+                icon: icons[sport] || '🏅',
+                league: document.getElementById('m-league').value.trim() || sport,
+                time: document.getElementById('m-time').value.trim() || '20:45',
+                teamA,
+                teamB,
+                market,
+                odds: +odds.toFixed(2),
+                impliedProb,
+                estProb,
+                value: +(estProb - impliedProb).toFixed(1),
+                confidence: Math.min(99, Math.max(1, confidence || 70)),
+                formA: randomForm(),
+                formB: randomForm(),
+                h2h: 'Ajout manuel personnalisé',
+                xgA: '1.50',
+                xgB: '1.00',
+                absences: 'Aucune information ajoutée.',
+                status: 'rejected',
+                rejectReason: ''
+            };
+
+            dailyEvents.unshift(newEvent);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dailyEvents));
+            setDataSourceBadge(true);
+            recomputeSelection();
+            showDataFeedback(`Match "${teamA} vs ${teamB}" ajouté et recalculé !`);
+        }
+
+        // Réinitialise vers les données de démonstration
+        function resetToDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            setDataSourceBadge(false);
+            generateEvents();
+            showDataFeedback('Données de démonstration réinitialisées.');
+        }
+
+        // Génère une forme aléatoire sur les 5 derniers matchs
+        function randomForm() {
+            const results = ['V', 'V', 'V', 'N', 'D'];
+            return Array.from({ length: 5 }, () => results[Math.floor(Math.random() * results.length)]);
+        }
+
+        // Génère les 20 événements de démonstration et sélectionne les 2 meilleurs à ~1.50
+        function generateEvents() {
+            dailyEvents = MATCH_TEMPLATES.map((tpl, idx) => {
+                // Force au moins 4 matchs dans la plage cible [1.45 - 1.55] pour garantir 2 sélections
+                const isTargetRange = idx < 6 || Math.random() < 0.3;
+                const odds = isTargetRange
+                    ? +(1.45 + Math.random() * 0.10).toFixed(2)
+                    : +(1.22 + Math.random() * 1.10).toFixed(2);
+                const impliedProb = +(100 / odds).toFixed(1);
+                const edge = isTargetRange ? (Math.random() * 8 + 1.5) : (Math.random() * 10 - 5);
+                const estProb = Math.min(92, Math.max(30, +(impliedProb + edge).toFixed(1)));
+                const value = +(estProb - impliedProb).toFixed(1);
+                const confidence = Math.min(92, Math.max(48, Math.round(estProb + (value > 0 ? 4 : -3))));
+                const market = tpl.markets[Math.floor(Math.random() * tpl.markets.length)];
+                const hour = 14 + Math.floor(Math.random() * 8);
+                const min = Math.random() < 0.5 ? '00' : '45';
+
+                return {
+                    id: idx + 1,
+                    sport: tpl.sport,
+                    icon: tpl.icon,
+                    league: tpl.league,
+                    time: `${hour}:${min}`,
+                    teamA: tpl.a,
+                    teamB: tpl.b,
+                    market,
+                    odds,
+                    impliedProb,
+                    estProb,
+                    value,
+                    confidence,
+                    formA: randomForm(),
+                    formB: randomForm(),
+                    h2h: `${tpl.a} invaincu sur les ${2 + Math.floor(Math.random() * 3)} dernières confrontations`,
+                    xgA: (1.4 + Math.random() * 1.1).toFixed(2),
+                    xgB: (0.7 + Math.random() * 0.9).toFixed(2),
+                    absences: Math.random() < 0.5 ? 'Aucun absent majeur signalé.' : '1 joueur incertain côté visiteur.',
+                    status: 'rejected',
+                    rejectReason: ''
+                };
+            });
+
+            setDataSourceBadge(false);
+            recomputeSelection();
+        }
+    </script>
+</body>
+</html>
