@@ -1,0 +1,227 @@
+{
+  "updatedAt": "2026-12-29T14:22:48.892Z",
+  "dailyPicks": [
+    {
+      "id": "511aac4df01160dd6637e5482ed86383",
+      "sport": "Football",
+      "match": "Nice vs Le Havre",
+      "date": "2027-01-16T19:45:00Z",
+      "pick": "Nice",
+      "odd": 1.5,
+      "confidence": 69,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "4e44986e2a5932d1265491ca01915564",
+      "sport": "Basketball",
+      "match": "Atlanta Hawks vs Chicago Bulls",
+      "date": "2026-12-30T00:10:00Z",
+      "pick": "Atlanta Hawks",
+      "odd": 1.53,
+      "confidence": 69,
+      "bookmaker": "Betfair"
+    }
+  ],
+  "events": [
+    {
+      "id": "511aac4df01160dd6637e5482ed86383",
+      "sport": "Football",
+      "match": "Nice vs Le Havre",
+      "date": "2027-01-16T19:45:00Z",
+      "pick": "Nice",
+      "odd": 1.5,
+      "confidence": 69,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "dd26c58d8d16d61459d2f466db206ed5",
+      "sport": "Football",
+      "match": "Fulham vs Arsenal",
+      "date": "2026-12-30T19:30:00Z",
+      "pick": "Arsenal",
+      "odd": 1.51,
+      "confidence": 66,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "4090dc4cb10ca182aaeceebaf1ec4eea",
+      "sport": "Football",
+      "match": "Toulouse vs Angers",
+      "date": "2027-01-02T20:00:00Z",
+      "pick": "Toulouse",
+      "odd": 1.52,
+      "confidence": 66,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "4e44986e2a5932d1265491ca01915564",
+      "sport": "Basketball",
+      "match": "Atlanta Hawks vs Chicago Bulls",
+      "date": "2026-12-30T00:10:00Z",
+      "pick": "Atlanta Hawks",
+      "odd": 1.53,
+      "confidence": 69,
+      "bookmaker": "Betfair"
+    },
+    {
+      "id": "0fbfb5212bfa372cab98c23f8177d015",
+      "sport": "Basketball",
+      "match": "Memphis Grizzlies vs San Antonio Spurs",
+      "date": "2026-12-30T01:10:00Z",
+      "pick": "San Antonio Spurs",
+      "odd": 1.57,
+      "confidence": 68,
+      "bookmaker": "Betfair"
+    },
+    {
+      "id": "f75d58e41afc77de7f5e1fbf892a579d",
+      "sport": "Football",
+      "match": "Manchester United vs Sunderland",
+      "date": "2026-12-30T19:30:00Z",
+      "pick": "Manchester United",
+      "odd": 1.6,
+      "confidence": 65,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "0282962cfa784857a9b7ca32edb5a172",
+      "sport": "Basketball",
+      "match": "Indiana Pacers vs Los Angeles Clippers",
+      "date": "2026-12-30T00:10:00Z",
+      "pick": "Indiana Pacers",
+      "odd": 1.4,
+      "confidence": 73,
+      "bookmaker": "Betfair"
+    },
+    {
+      "id": "71ae98755d91051c7f0644ef3f811520",
+      "sport": "Football",
+      "match": "Manchester City vs Tottenham Hotspur",
+      "date": "2027-01-03T16:30:00Z",
+      "pick": "Manchester City",
+      "odd": 1.62,
+      "confidence": 64,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "296dabe912818487b898c2d59f082a78",
+      "sport": "Football",
+      "match": "AS Monaco vs Brest",
+      "date": "2027-01-17T16:15:00Z",
+      "pick": "AS Monaco",
+      "odd": 1.63,
+      "confidence": 61,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "38cfbed2cdabbe641819359c89c516a3",
+      "sport": "Football",
+      "match": "RC Lens vs Paris Saint Germain",
+      "date": "2027-01-03T19:45:00Z",
+      "pick": "Paris Saint Germain",
+      "odd": 1.65,
+      "confidence": 65,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "65fb374c9824e5fc73c075002d5bf2d9",
+      "sport": "Football",
+      "match": "Brentford vs Crystal Palace",
+      "date": "2027-01-02T15:00:00Z",
+      "pick": "Brentford",
+      "odd": 1.65,
+      "confidence": 66,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "21a1e2ea6ee3772f08e760905c541ce9",
+      "sport": "Football",
+      "match": "Paris FC vs Le Havre",
+      "date": "2027-01-03T16:15:00Z",
+      "pick": "Paris FC",
+      "odd": 1.34,
+      "confidence": 78,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "9c2249676e25040a6e28e430b8067ed3",
+      "sport": "Football",
+      "match": "Ipswich Town vs Chelsea",
+      "date": "2026-12-30T20:15:00Z",
+      "pick": "Chelsea",
+      "odd": 1.66,
+      "confidence": 60,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "aac71b496263ce2637259cbac589d7bd",
+      "sport": "Basketball",
+      "match": "Portland Trail Blazers vs Brooklyn Nets",
+      "date": "2026-12-30T03:10:00Z",
+      "pick": "Portland Trail Blazers",
+      "odd": 1.34,
+      "confidence": 80,
+      "bookmaker": "Betfair"
+    },
+    {
+      "id": "bcbe960e6a5b39536305f784e72be6c9",
+      "sport": "Football",
+      "match": "Everton vs Manchester City",
+      "date": "2026-12-29T20:15:00Z",
+      "pick": "Manchester City",
+      "odd": 1.67,
+      "confidence": 63,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "c12d70bdcf91c085276f16d4bcd0e6a1",
+      "sport": "Football",
+      "match": "Paris FC vs Toulouse",
+      "date": "2027-01-17T14:00:00Z",
+      "pick": "Paris FC",
+      "odd": 1.68,
+      "confidence": 64,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "db0c21acf1542e4430fc7186b31f40c7",
+      "sport": "Football",
+      "match": "Valencia vs Málaga",
+      "date": "2027-01-10T15:15:00Z",
+      "pick": "Valencia",
+      "odd": 1.68,
+      "confidence": 62,
+      "bookmaker": "Unibet (SE)"
+    },
+    {
+      "id": "463e4b62d1ce56e5db8c960ad4543782",
+      "sport": "Football",
+      "match": "Brighton and Hove Albion vs Manchester United",
+      "date": "2027-01-02T12:30:00Z",
+      "pick": "Brighton and Hove Albion",
+      "odd": 1.69,
+      "confidence": 62,
+      "bookmaker": "Pinnacle"
+    },
+    {
+      "id": "34def6f4750119856258d02831d6c9ea",
+      "sport": "Football",
+      "match": "Real Sociedad vs CA Osasuna",
+      "date": "2027-01-02T17:30:00Z",
+      "pick": "Real Sociedad",
+      "odd": 1.69,
+      "confidence": 59,
+      "bookmaker": "1xBet"
+    },
+    {
+      "id": "3edf65a55f7a358dd855abb76432f166",
+      "sport": "Football",
+      "match": "CA Osasuna vs Barcelona",
+      "date": "2027-01-10T20:00:00Z",
+      "pick": "Barcelona",
+      "odd": 1.3,
+      "confidence": 81,
+      "bookmaker": "Unibet (SE)"
+    }
+  ]
+}
